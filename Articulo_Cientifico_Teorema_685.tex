@@ -1,0 +1,173 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\medskip\noindent\textbf{Tabla~\thetablacnt:} #1\par\smallskip
+}
+
+\title{\textbf{Teorema \#685 de MILO: Descomposici\'on $N_* = k s^2$ ($k \ge 1$)\\
+y descenso diof\'antico exacto en la norma $F_2 N_* = K_A^2 + \widetilde{L}_A^2$\\
+y en la forma cuadr\'atica $H = F_2 N_* + 8 K_A^2$}}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{29 de diciembre de 2026 (Honda, Tolima, UTC$-5$)}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Subt\'itulo:} Teorema \#685 del \'Indice Maestro de MILO (\path{descomposicion_k_ge_uno_de_s_cuadrado}), Secci\'on~8.24.
+
+\begin{abstract}
+En el proyecto MILO sobre cuadrados m\'agicos $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$), distintos y primitivos con las ocho sumas m\'agicas iguales, analizamos el papel de los divisores cuadrados $D = s^2$ dentro del Nivel~3 ($N_3$, $\omega(E) = 3$). Presentamos y certificamos formalmente el Teorema~\#685 (\path{descomposicion_k_ge_uno_de_s_cuadrado}, Secci\'on~8.24), que establece que toda divisibilidad cuadrada $s^2 \mid N_*$ sobre un entero positivo $N_* > 0$ determina un cociente entero $k \ge 1$ tal que $N_* = k s^2$ y $s^2 \le N_*$. Extendemos el resultado con cuatro motores estructurales verificados en Lean~4.36.0 + Mathlib: (i) unicidad del cociente $k \ge 1$, caracterizaci\'on de frontera $k = 1 \iff N_* = s^2$ y descenso multiplicativo estricto $4 k \le N_*$ para $|s| \ge 2$; (ii) puente diof\'antico completo que transfiere la divisibilidad com\'un $s \mid K_A$, $s \mid \widetilde{L}_A$ bajo coprimalidad $\mathrm{IsCoprime}(s^2, F_2)$ a un descenso exacto simult\'aneo en la norma $F_2 k = K_1^2 + L_1^2$ y en la forma cuadr\'atica $H = F_2 N_* + 8 K_A^2 = s^2 (F_2 k + 8 K_1^2)$; (iii) invarianza frente al signo de $s$ y pisos no triviales $2 s^2 \le N_*$ ($8 \le N_*$); y (iv) testigos aritm\'eticos exactos que prueban la necesidad estricta de positividad y coprimalidad, junto con el testigo de descenso $(F_2, s, N_*, K_A, \widetilde{L}_A) = (25, 13, 2\,873, 247, 104)$. Toda la verificaci\'on compila con cero \path{sorry}, cero \path{sorryAx}, sin \path{native_decide} y con comprobaci\'on independiente en SymPy.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado m\'agico de cuadrados $3 \times 3$, Nivel~3 ($N_3$), Secci\'on~8.24, divisores cuadrados, descenso diof\'antico, forma cuadr\'atica $H = F_2 N_* + 8 K_A^2$, Lean~4.36.0, Mathlib.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema del cuadrado m\'agico $3 \times 3$ de nueve cuadrados perfectos distintos y estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, primitivos y con las ocho sumas m\'agicas iguales a $3 E$) sigue siendo uno de los desaf\'ios abiertos m\'as profundos de la aritm\'etica diof\'antica \cite{Bremner1999,Cain2019,RomeYamagishi2023,AuelSinger2024}. En la arquitectura del proyecto MILO, los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) est\'an cerrados incondicionalmente, mientras que el Nivel~3 ($N_3$, $\omega(E) = 3$) descompone las ecuaciones gaussianas de las ramas $c = 1$ y $c = 2$ en normas de la forma
+\[
+  F_2 N_* = K_A^2 + \widetilde{L}_A^2, \qquad H = F_2 N_* + 8 K_A^2,
+\]
+donde $N_* > 0$ es el cofactor residual de la norma y $F_2 = F^2$ es un factor cuadrado asociado a uno de los primos del centro.
+
+En la Secci\'on~8.24 de MILO \cite{Fuente824}, la auditor\'ia de los divisores $D = s^2$ comunes a $N_*$ y a $H$ establece que, cuando $s$ divide simult\'aneamente a ambas coordenadas $K_A$ y $\widetilde{L}_A$ y es coprimo con $F_2$, se obtiene $s^2 \mid N_*$ y $s^2 \mid H$, activando un descenso multiplicativo exacto en las coordenadas $(K_A, \widetilde{L}_A) \mapsto (K_A/s, \widetilde{L}_A/s)$ y en el cofactor $N_* \mapsto k = N_*/s^2$. El eslab\'on formal que garantiza la positividad del cociente reducido $k \ge 1$ junto con la cota inferior $s^2 \le N_*$ es el Teorema~\#685 del \'Indice Maestro de MILO.
+
+\medskip
+\noindent\textbf{Enunciado formal del Teorema \#685 (\path{descomposicion_k_ge_uno_de_s_cuadrado}).}
+Para cualesquiera enteros $s, N_* \in \mathbb{Z}$ tales que $0 < N_*$ y $s^2 \mid N_*$, existe un entero $k \in \mathbb{Z}$ que satisface simult\'aneamente:
+\[
+  1 \le k, \qquad N_* = k \cdot s^2, \qquad s^2 \le N_*.
+\]
+
+Sobre esta base construimos cuatro motores estructurales formales en el m\'odulo verificado del paquete (\path{Teorema685DescomposicionKGeUnoVerificado.lean}): unicidad y descenso multiplicativo (Motor~1), puente diof\'antico completo en la norma y en la forma $H$ (Motor~2), invarianza de signo y pisos no triviales (Motor~3), y necesidad estricta de hip\'otesis con testigos aritm\'eticos exactos (Motor~4).
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema~\#685 y sus cuatro motores certifican incondicionalmente la descomposici\'on positiva $N_* = k s^2$ ($k \ge 1$), su unicidad, el descenso simult\'aneo en $F_2 N_* = K_A^2 + \widetilde{L}_A^2$ y $H = F_2 N_* + 8 K_A^2$ bajo coprimalidad con $F_2$, y la necesidad de cada hip\'otesis. Este resultado \emph{no} cierra por s\'i solo las ramas donde $D \mid H$ pero $D \nmid N_*$, ni el cierre global del Nivel~3 ($N_3$), ni el problema general $9/9$ para $\omega(E) \ge 4$.
+
+\section{An\'alisis estructural: unicidad, descenso y puente diof\'antico}
+
+Aunque el enunciado del Teorema~\#685 es conciso, su papel como pieza de descenso en la Secci\'on~8.24 se articula en tres propiedades estructurales precisas:
+
+\begin{enumerate}
+  \item \textbf{Unicidad, frontera $k = 1$ y descenso por factor $4$ (Motor~1):}
+  Si $N_* > 0$ y $s^2 \mid N_*$, entonces $N_* = k s^2$ con $k \ge 1$ implica autom\'aticamente $s \neq 0$ (pues $s = 0$ forzar\'ia $N_* = 0$) y $s^2 \ge 1$, por lo que $k \le k s^2 = N_*$. Como el anillo $\mathbb{Z}$ es un dominio de integridad y $s^2 \neq 0$, el cociente $k$ es \'unico y satisface la equivalencia exacta
+  \[
+    k = 1 \iff N_* = s^2.
+  \]
+  M\'as a\'un, en cuanto el factor extra\'ido es no trivial ($|s| \ge 2$, como ocurre para todo primo impar $s = q^e \ge 5$), se verifica $s^2 \ge 4$, lo que produce un descenso multiplicativo estricto:
+  \[
+    4 k \le k s^2 = N_* \qquad \text{y en particular} \qquad k < N_*.
+  \]
+  En el caso $k \ge 2$ y $|s| \ge 2$ (Motor~3), se obtiene adem\'as el piso $2 s^2 \le N_*$ y $8 \le N_*$, mientras que cambiar $s$ por $-s$ preserva exactamente el divisor $s^2$ y el cociente $k$.
+
+  \item \textbf{Puente diof\'antico simult\'aneo en la norma y en $H$ (Motor~2):}
+  Supongamos que un entero positivo $N_* > 0$ satisface $F_2 N_* = K_A^2 + \widetilde{L}_A^2$, que un entero $s$ divide a ambas coordenadas ($K_A = s K_1$, $\widetilde{L}_A = s L_1$), y que $\mathrm{IsCoprime}(s^2, F_2)$. Entonces $s^2 \mid K_A^2 + \widetilde{L}_A^2 = F_2 N_*$, y por el lema de Euclides generalizado (\path{IsCoprime.dvd_of_dvd_mul_left}) resulta $s^2 \mid N_*$. El Teorema~\#685 suministra $k \ge 1$ con $N_* = k s^2$ y $s^2 \le N_*$. Sustituyendo en la ecuaci\'on de norma y cancelando $s^2 \neq 0$ en $\mathbb{Z}$ se obtiene la ecuaci\'on descendida
+  \[
+    F_2 k = K_1^2 + L_1^2,
+  \]
+  y simult\'aneamente la forma cuadr\'atica asociada factoriza con exactitud:
+  \[
+    H = F_2 N_* + 8 K_A^2 = F_2 (k s^2) + 8 (s K_1)^2 = s^2 (F_2 k + 8 K_1^2).
+  \]
+  Este puente formaliza con rigor absoluto el descenso de la subsecci\'on de auditor\'ia de la Secci\'on~8.24: si adem\'as las coordenadas $(K_A, \widetilde{L}_A)$ deb\'ian ser coprimas en un primo $q \mid s$, el descenso entrega una contradicci\'on inmediata. En sentido rec\'iproco, en la Secci\'on~8.24 se observa que $\gcd(N_*, H) = \gcd(N_*, 8 K_A^2)$; por ello, para un divisor impar $D = s^2$ coprimo con $F_2$, la coincidencia de ambas divisibilidades ($s^2 \mid N_*$ y $s^2 \mid H$) equivale a $s^2 \mid K_A^2$, luego $s \mid K_A$ y, por resta en $F_2 N_* = K_A^2 + \widetilde{L}_A^2$, tambi\'en $s \mid \widetilde{L}_A$.
+
+  La Tabla~1 ilustra el descenso exacto del Motor~2 sobre el bloque $F_2 = 25$, $k = 17$, $(K_1, L_1) = (19, 8)$ ($H_{\mathrm{red}} = 3\,313$) para los primeros cuatro primos $s \equiv 1 \pmod 4$ coprimos con $5$.
+\end{enumerate}
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{r r r r r r r}
+\hline
+$s$ & $s^2$ & $N_* = 17 s^2$ & $K_A = 19 s$ & $\widetilde{L}_A = 8 s$ & $F_2 N_* = K_A^2 + \widetilde{L}_A^2$ & $H = 3\,313\,s^2$ \\
+\hline
+$13$ & $169$   & $2\,873$  & $247$ & $104$ & $71\,825$  & $559\,897$ \\
+$17$ & $289$   & $4\,913$  & $323$ & $136$ & $122\,825$ & $957\,457$ \\
+$29$ & $841$   & $14\,297$ & $551$ & $232$ & $357\,425$ & $2\,786\,233$ \\
+$37$ & $1\,369$ & $23\,273$ & $703$ & $296$ & $581\,825$ & $4\,535\,497$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Familia expl\'icita de descensos exactos del Motor~2 para $F_2 = 25$, $k = 17$, $(K_1, L_1) = (19, 8)$ y $s \in \{13, 17, 29, 37\}$, todos con $\gcd(s^2, 25) = 1$ y $H/s^2 = 3\,313$.}
+\end{center}
+
+\section{Necesidad de hip\'otesis y testigos aritm\'eticos exactos}
+
+El Motor~4 demuestra mediante testigos concretos y verificados tanto en SymPy como en Lean~4 que ninguna de las hip\'otesis estructurales del Teorema~\#685 ni de su puente diof\'antico puede omitirse, y que el descenso se realiza sobre enteros no triviales de $N_3$. La Tabla~2 sintetiza los cuatro testigos certificados.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{p{3.0cm} p{4.2cm} p{6.8cm}}
+\hline
+\textbf{Testigo} & \textbf{Par\'ametros exactos} & \textbf{Comprobaci\'on aritm\'etica certificada} \\
+\hline
+Negatividad ($N_* < 0$) & $s = 3,\; N_* = -9$ & $3^2 \mid (-9)$, pero todo $k \ge 1$ da $k \cdot 9 \ge 9 \neq -9$. \\
+Nulidad ($N_* = 0$) & $s = 3,\; N_* = 0$ & $3^2 \mid 0$, pero $k = 0 < 1$ (no existe $k \ge 1$). \\
+Sin coprimalidad & $F_2 = 25,\; s = 5,\; N_* = 17$, $K_A = 20,\; \widetilde{L}_A = 5$ & $25 \cdot 17 = 425 = 20^2 + 5^2$, $5 \mid 20$, $5 \mid 5$, pero $5^2 \nmid 17$ ($\gcd(25, 25) = 25$). \\
+Descenso completo & $F_2 = 25,\; s = 13,\; N_* = 2\,873$, $K_A = 247,\; \widetilde{L}_A = 104$ & $\mathrm{IsCoprime}(169, 25)$ ($4 \cdot 169 - 27 \cdot 25 = 1$), $N_* = 17 \cdot 13^2$, $25 \cdot 17 = 19^2 + 8^2 = 425$, $H = 559\,897 = 13^2 \cdot 3\,313$. \\
+\hline
+\end{tabular}
+}
+\tablacaption{Testigos aritm\'eticos exactos certificados en el Motor~4 (\path{motor_4_necesidad_hipotesis_y_testigos_exactos}) y verificados independientemente en SymPy (\path{SYMPY_ALL_OK}).}
+\end{center}
+
+En el cuarto testigo, la identidad de B\'ezout expl\'icita $4 \cdot 13^2 + (-27) \cdot 25 = 676 - 675 = 1$ certifica $\mathrm{IsCoprime}(13^2, 25)$ directamente en $\mathbb{Z}$, permitiendo aplicar el Motor~2 para descender la ecuaci\'on $25 \cdot 2\,873 = 71\,825 = 247^2 + 104^2$ hasta $25 \cdot 17 = 425 = 19^2 + 8^2$ con cociente $k = 17$ y forma reducida $H_{\mathrm{red}} = 25 \cdot 17 + 8 \cdot 19^2 = 425 + 2\,888 = 3\,313$ ($169 \cdot 3\,313 = 559\,897$).
+
+\section{Verificaci\'on formal en Lean 4.36.0 + Mathlib}
+
+La formalizaci\'on se compone de dos m\'odulos autocontenidos compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}): \path{Teorema685DescomposicionKGeUno.lean} (extracto puro) y \path{Teorema685DescomposicionKGeUnoVerificado.lean} (Motores~1--4 y \path{teorema_maestro_685}). Ambos compilan con \path{EXIT_CODE = 0}, cero errores, cero \path{sorry}, cero \path{sorryAx} y sin \path{native_decide}. La Tabla~3 resume las declaraciones verificadas y sus axiomas reportados por \path{#print axioms}.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{p{5.4cm} p{5.1cm} p{3.5cm}}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Contenido matem\'atico} & \textbf{Axiomas} \\
+\hline
+\path{descomposicion_k_ge_uno_de_s_cuadrado} & Teorema~\#685: $0 < N_* \land s^2 \mid N_* \Rightarrow \exists k \ge 1,\; N_* = k s^2 \land s^2 \le N_*$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor_1_unicidad_y_cota_multiplicativa} & Motor~1: unicidad de $k$, $s \neq 0$, $k = 1 \iff N_* = s^2$, y $4 k \le N_*$ si $|s| \ge 2$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor_2_descenso_norma_gaussiana_y_forma_H} & Motor~2: puente diof\'antico completo hacia $F_2 k = K_1^2 + L_1^2$ y $H = s^2 (F_2 k + 8 K_1^2)$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor_3_invarianza_signo_y_no_trivialidad} & Motor~3: invarianza $(-s)^2 = s^2$, $s \neq 0$ y piso $2 s^2 \le N_*$ ($8 \le N_*$). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor_4_necesidad_hipotesis_y_testigos_exactos} & Motor~4: contraejemplos $N_* \in \{-9, 0\}$, sin coprimalidad y testigo $N_* = 2\,873$. & \path{propext}, \path{Quot.sound} \\
+\path{teorema_maestro_685} & Ensamblaje maestro del Teorema~\#685 y los cuatro motores estructurales. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Correspondencia entre declaraciones Lean~4.36.0 + Mathlib, contenido matem\'atico y axiomas reportados por \path{#print axioms} (\path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}).}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999}
+A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{Cain2019}
+J.~Cain, \emph{Magic squares of squares}, manuscrito de investigaci\'on, 2019.
+\bibitem{RomeYamagishi2023}
+N.~Rome y S.~Yamagishi, \emph{On the magic square of squares}, preimpreso arXiv:2309.02657, 2023.
+\bibitem{AuelSinger2024}
+A.~Auel y J.~Singer, \emph{Magic squares of squares and rational points on surfaces}, preimpreso, 2024.
+\bibitem{Fuente824}
+Proyecto MILO, \path{FORMAL_N3/AuditoriaSeccion8_24_Reciproco.lean} (L54--L75) y \path{HALLAZGOS/2026-11-28_c1_c2_seccion_8_24_auditoria_divisor.tex}, 2026.
+\bibitem{DemoCompleta685}
+G.~A.~Rojas Avil\'es, \emph{Demostraci\'on completa del Teorema~\#685 de MILO}, documento adjunto \path{Demostracion_Completa_Teorema_685.pdf}, 2026.
+\end{thebibliography}
+
+\end{document}

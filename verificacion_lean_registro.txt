@@ -1,0 +1,23 @@
+LEAN_ACTIVOS: 0
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+=== COMPILANDO Teorema685DescomposicionKGeUno.lean ===
+'CuadradosMagicos3x3.Nivel3.Seccion8_24.descomposicion_k_ge_uno_de_s_cuadrado' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT_CODE_1: 0
+=== COMPILANDO Teorema685DescomposicionKGeUnoVerificado.lean ===
+'CuadradosMagicos3x3.Nivel3.Seccion8_24.Verificado685.motor_1_unicidad_y_cota_multiplicativa' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_24.Verificado685.motor_2_descenso_norma_gaussiana_y_forma_H' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_24.Verificado685.motor_3_invarianza_signo_y_no_trivialidad' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_24.Verificado685.motor_4_necesidad_hipotesis_y_testigos_exactos' depends on axioms: [propext,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_24.Verificado685.teorema_maestro_685' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT_CODE_2: 0

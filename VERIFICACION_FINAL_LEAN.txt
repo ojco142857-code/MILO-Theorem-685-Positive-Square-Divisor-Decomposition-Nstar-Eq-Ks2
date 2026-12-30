@@ -1,0 +1,38 @@
+VERIFICACION FORMAL EN LEAN 4.36.0 + MATHLIB — TEOREMA #685 DE MILO
+====================================================================
+
+Identificador del Índice Maestro : Teorema #685
+Declaración Lean 4               : CuadradosMagicos3x3.Nivel3.Seccion8_24.descomposicion_k_ge_uno_de_s_cuadrado
+Sección MILO                     : Sección 8.24
+Fuente original                  : FORMAL_N3/AuditoriaSeccion8_24_Reciproco.lean (L54-L75)
+Carpeta del paquete              : 152_Teorema_685_Descomposicion_K_Ge_Uno
+Toolchain                        : leanprover/lean4:v4.36.0
+Modo de compilación              : Serie estricto (LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0)
+
+RESULTADO DE COMPILACIÓN (verificacion_lean_registro.txt):
+- Teorema685DescomposicionKGeUno.lean           : EXIT_CODE_1 = 0
+- Teorema685DescomposicionKGeUnoVerificado.lean : EXIT_CODE_2 = 0
+- sorry / admit                                 : 0
+- sorryAx                                       : 0
+- native_decide                                 : 0 (no utilizado)
+
+AXIOMAS (#print axioms):
+1. CuadradosMagicos3x3.Nivel3.Seccion8_24.descomposicion_k_ge_uno_de_s_cuadrado
+   -> [propext, Classical.choice, Quot.sound]
+2. CuadradosMagicos3x3.Nivel3.Seccion8_24.Verificado685.motor_1_unicidad_y_cota_multiplicativa
+   -> [propext, Classical.choice, Quot.sound]
+3. CuadradosMagicos3x3.Nivel3.Seccion8_24.Verificado685.motor_2_descenso_norma_gaussiana_y_forma_H
+   -> [propext, Classical.choice, Quot.sound]
+4. CuadradosMagicos3x3.Nivel3.Seccion8_24.Verificado685.motor_3_invarianza_signo_y_no_trivialidad
+   -> [propext, Classical.choice, Quot.sound]
+5. CuadradosMagicos3x3.Nivel3.Seccion8_24.Verificado685.motor_4_necesidad_hipotesis_y_testigos_exactos
+   -> [propext, Quot.sound]
+6. CuadradosMagicos3x3.Nivel3.Seccion8_24.Verificado685.teorema_maestro_685
+   -> [propext, Classical.choice, Quot.sound]
+
+VERIFICACIÓN INDEPENDIENTE EN SYMPY:
+- Identidad de descenso: F2 * (k * s^2) + 8 * (s * K1)^2 = s^2 * (F2 * k + 8 * K1^2).
+- Testigo de descenso completo: (F2, s, N_star, KA, LA) = (25, 13, 2873, 247, 104)
+  -> (k, K1, L1) = (17, 19, 8), 25*17 = 19^2 + 8^2 = 425, H = 559897 = 13^2 * 3313.
+- Testigos de necesidad: N_star = -9, N_star = 0, y no coprimalidad (25, 5, 17, 20, 5).
+- Estado: SYMPY_ALL_OK.

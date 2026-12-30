@@ -1,0 +1,229 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\medskip\noindent\textbf{Tabla~\thetablacnt:} #1\par\smallskip
+}
+
+\title{\textbf{Demostraci\'on completa del Teorema \#685 de MILO:\\
+Descomposici\'on positiva $N_* = k s^2$ ($k \ge 1$) y descenso exacto\\
+(\texttt{descomposicion\_k\_ge\_uno\_de\_s\_cuadrado})}}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{29 de diciembre de 2026 (Honda, Tolima, UTC$-5$)}
+
+\begin{document}
+\maketitle
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento desarrolla la demostraci\'on completa, rigurosa y autocontenida del \textbf{Teorema~\#685} del \'Indice Maestro del proyecto MILO (\path{descomposicion_k_ge_uno_de_s_cuadrado}), procedente de \path{FORMAL_N3/AuditoriaSeccion8_24_Reciproco.lean} (Secci\'on~8.24, l\'ineas~54--75). En el contexto del problema de los cuadrados m\'agicos $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, distintos y primitivos con las ocho sumas m\'agicas iguales a $3 E$), dentro del Nivel~3 ($N_3$, $\omega(E) = 3$), la Secci\'on~8.24 estudia la interacci\'on entre los divisores cuadrados $D = s^2$ del cofactor de norma $N_*$ y de la forma cuadr\'atica $H = F_2 N_* + 8 K_A^2$ asociada a la ecuaci\'on $F_2 N_* = K_A^2 + \widetilde{L}_A^2$.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#685.}
+Sean $s, N_* \in \mathbb{Z}$ enteros tales que $0 < N_*$ y $s^2 \mid N_*$. Entonces existe un entero $k \in \mathbb{Z}$ que cumple simult\'aneamente
+\[
+  1 \le k, \qquad N_* = k \cdot s^2, \qquad s^2 \le N_*.
+\]
+
+Acompa\~namos el Teorema~\#685 de cuatro motores estructurales certificados en \path{Teorema685DescomposicionKGeUnoVerificado.lean}:
+\begin{itemize}
+  \item \textbf{Motor 1 (\path{motor_1_unicidad_y_cota_multiplicativa}):} unicidad del cociente $k \ge 1$, no nulidad $s \neq 0$, $1 \le s^2$, $k \le N_*$, caracterizaci\'on exacta $k = 1 \iff N_* = s^2$, y descenso multiplicativo estricto $4 \le s^2$, $4 k \le N_*$ y $k < N_*$ para $|s| \ge 2$.
+  \item \textbf{Motor 2 (\path{motor_2_descenso_norma_gaussiana_y_forma_H}):} puente diof\'antico completo de la Secci\'on~8.24 desde $F_2 N_* = K_A^2 + \widetilde{L}_A^2$, $s \mid K_A$, $s \mid \widetilde{L}_A$ y $\mathrm{IsCoprime}(s^2, F_2)$ hasta la norma descendida $F_2 k = K_1^2 + L_1^2$ y la factorizaci\'on $F_2 N_* + 8 K_A^2 = s^2 (F_2 k + 8 K_1^2)$.
+  \item \textbf{Motor 3 (\path{motor_3_invarianza_signo_y_no_trivialidad}):} invarianza frente al signo $(-s)^2 = s^2$, descarte de $s = 0$ y piso no trivial $2 s^2 \le N_*$ ($8 \le N_*$) cuando $k \ge 2$ y $|s| \ge 2$.
+  \item \textbf{Motor 4 (\path{motor_4_necesidad_hipotesis_y_testigos_exactos}):} necesidad estricta de $0 < N_*$ ($N_* = -9$ y $N_* = 0$), necesidad de coprimalidad ($(F_2, s, N_*, K_A, \widetilde{L}_A) = (25, 5, 17, 20, 5)$) y testigo concreto de descenso completo $(25, 13, 2\,873, 247, 104) \mapsto (k, K_1, L_1) = (17, 19, 8)$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema~\#685 y sus cuatro motores formalizan incondicionalmente la descomposici\'on positiva $N_* = k s^2$ ($k \ge 1$) y el descenso exacto simult\'aneo en $F_2 N_* = K_A^2 + \widetilde{L}_A^2$ y $H = F_2 N_* + 8 K_A^2$ bajo coprimalidad con $F_2$. No cierran por s\'i solos los reg\'imenes donde $D \mid H$ pero $D \nmid N_*$, ni el cierre global de $N_3$, ni el problema general $9/9$ para $\omega(E) \ge 4$.
+
+\section{Paso 1: Demostraci\'on del Teorema \#685}
+
+Sean $s, N_* \in \mathbb{Z}$ tales que $0 < N_*$ y $s^2 \mid N_*$.
+
+\begin{enumerate}
+  \item \textbf{Cota inferior $s^2 \le N_*$ (\path{cota_inferior_N_star_de_s_cuadrado}):}
+  Como $N_* > 0$ y $s^2 \mid N_*$, todo divisor entero de un entero estrictamente positivo es menor o igual que dicho entero (\path{Int.le_of_dvd}), de donde resulta directamente
+  \[
+    s^2 \le N_*.
+  \]
+  \item \textbf{Extracci\'on y positividad del cociente $k$:}
+  Por definici\'on de divisibilidad $s^2 \mid N_*$, existe $k \in \mathbb{Z}$ tal que $N_* = s^2 \cdot k$. Por conmutatividad de la multiplicaci\'on en $\mathbb{Z}$, $N_* = k \cdot s^2$, y en particular
+  \[
+    0 < k \cdot s^2.
+  \]
+  Puesto que todo cuadrado en $\mathbb{Z}$ es no negativo ($0 \le s^2$, \path{sq_nonneg}), un producto estrictamente positivo con segundo factor no negativo obliga a que el primer factor sea estrictamente positivo (\path{pos_of_mul_pos_left}): $0 < k$.
+  \item \textbf{Conclusi\'on:}
+  Como $k \in \mathbb{Z}$ y $0 < k$, se cumple $1 \le k$. As\'i pues, el entero $k$ satisface simult\'aneamente $1 \le k$, $N_* = k \cdot s^2$ y $s^2 \le N_*$. \hfill $\square$
+\end{enumerate}
+
+\section{Paso 2: Unicidad del cociente, frontera $k = 1$ y descenso multiplicativo (Motor~1)}
+
+Partimos del cociente $k \ge 1$ con $N_* = k s^2$ entregado por el Paso~1 bajo $0 < N_*$ y $s^2 \mid N_*$.
+
+\begin{enumerate}
+  \item \textbf{No nulidad de $s$ y positividad de $s^2$:}
+  Si $s = 0$, entonces $N_* = k \cdot 0^2 = 0$, en contradicci\'on con $0 < N_*$. Luego $s \neq 0$, de donde $s^2 \neq 0$. Como adem\'as $0 \le s^2$, concluimos $1 \le s^2$.
+  \item \textbf{Cota superior $k \le N_*$:}
+  Multiplicando la desigualdad $1 \le s^2$ por el entero no negativo $k \ge 1$ se obtiene $k = k \cdot 1 \le k \cdot s^2 = N_*$.
+  \item \textbf{Unicidad de $k$ y caracterizaci\'on $k = 1 \iff N_* = s^2$:}
+  Si $k' \in \mathbb{Z}$ satisface $N_* = k' s^2$, entonces $k' s^2 = k s^2$. Como $\mathbb{Z}$ no tiene divisores de cero y $s^2 \neq 0$, la cancelaci\'on a derecha (\path{mul_right_cancel_0}) da $k' = k$. En particular:
+  \begin{itemize}
+    \item si $k = 1$, entonces $N_* = 1 \cdot s^2 = s^2$;
+    \item rec\'iprocamente, si $N_* = s^2 = 1 \cdot s^2$, por cancelaci\'on de $s^2 \neq 0$ resulta $k = 1$.
+  \end{itemize}
+  \item \textbf{Descenso estricto cuando $|s| \ge 2$:}
+  Separamos seg\'un el signo de $s$:
+  \begin{itemize}
+    \item si $0 \le s$, entonces $|s| = s \ge 2$, luego $4 = 2 \cdot 2 \le s \cdot s = s^2$;
+    \item si $s < 0$, entonces $|s| = -s \ge 2$, luego $4 = 2 \cdot 2 \le (-s)(-s) = s^2$.
+  \end{itemize}
+  En ambos casos $4 \le s^2$. Multiplicando por $k \ge 1$ resulta $4 k \le k s^2 = N_*$, y como $k \ge 1$, $k < 4 k \le N_*$. Esto demuestra el \textbf{Motor~1}. \hfill $\square$
+\end{enumerate}
+
+\section{Paso 3: Puente diof\'antico completo en la norma y en la forma $H$ (Motor~2)}
+
+Supongamos que $s, K_A, \widetilde{L}_A, F_2, N_* \in \mathbb{Z}$ cumplen:
+\[
+  0 < N_*, \qquad F_2 N_* = K_A^2 + \widetilde{L}_A^2, \qquad s \mid K_A, \qquad s \mid \widetilde{L}_A, \qquad \mathrm{IsCoprime}(s^2, F_2).
+\]
+\begin{enumerate}
+  \item \textbf{Divisibilidad de la norma:}
+  De $s \mid K_A$ y $s \mid \widetilde{L}_A$ se sigue $s^2 \mid K_A^2$ y $s^2 \mid \widetilde{L}_A^2$, luego $s^2 \mid (K_A^2 + \widetilde{L}_A^2) = F_2 N_*$.
+  \item \textbf{Eliminaci\'on de $F_2$ por coprimalidad:}
+  Como $\mathrm{IsCoprime}(s^2, F_2)$, existen $u, v \in \mathbb{Z}$ con $u s^2 + v F_2 = 1$, de modo que $s^2 \mid F_2 N_*$ implica $s^2 \mid N_*$.
+  \item \textbf{Aplicaci\'on del Teorema~\#685 y extracci\'on de coordenadas reducidas:}
+  El Teorema~\#685 entrega $k \in \mathbb{Z}$ con $1 \le k$, $N_* = k s^2$ y $s^2 \le N_*$. Adem\'as, las hip\'otesis $s \mid K_A$ y $s \mid \widetilde{L}_A$ proporcionan $K_1, L_1 \in \mathbb{Z}$ tales que $K_A = s K_1$ y $\widetilde{L}_A = s L_1$.
+  \item \textbf{Descenso exacto en la ecuaci\'on de norma:}
+  Como $N_* > 0$ y $N_* = k s^2$, necesariamente $s^2 \neq 0$. Calculamos:
+  \[
+    (F_2 k) s^2 = F_2 (k s^2) = F_2 N_* = K_A^2 + \widetilde{L}_A^2 = (s K_1)^2 + (s L_1)^2 = (K_1^2 + L_1^2) s^2.
+  \]
+  Cancelando el factor no nulo $s^2$ en $\mathbb{Z}$ se obtiene exactamente
+  \[
+    F_2 k = K_1^2 + L_1^2.
+  \]
+  \item \textbf{Factorizaci\'on exacta de la forma cuadr\'atica $H$:}
+  Sustituyendo $N_* = k s^2$ y $K_A = s K_1$ en $H = F_2 N_* + 8 K_A^2$ resulta la identidad polinomial exacta
+  \[
+    H = F_2 (k s^2) + 8 (s K_1)^2 = s^2 (F_2 k + 8 K_1^2).
+  \]
+  Esto demuestra el \textbf{Motor~2}. \hfill $\square$
+\end{enumerate}
+
+\section{Paso 4: Rec\'iproco en la Secci\'on 8.24 y familia de descensos exactos}
+
+Para conectar el Motor~2 con la auditor\'ia completa de la Secci\'on~8.24 (\path{HALLAZGOS/2026-11-28_c1_c2_seccion_8_24_auditoria_divisor.tex}), verificamos la interacci\'on exacta entre $N_*$ y la forma cuadr\'atica $H = F_2 N_* + 8 K_A^2$:
+
+\begin{enumerate}
+  \item \textbf{Identidad de m\'aximo com\'un divisor:}
+  Para todo divisor entero $D$ de $N_*$, $D$ divide a $F_2 N_*$, por lo que
+  \[
+    D \mid H \iff D \mid (F_2 N_* + 8 K_A^2) \iff D \mid 8 K_A^2.
+  \]
+  En consecuencia, $\gcd(N_*, H) = \gcd(N_*, 8 K_A^2)$.
+  \item \textbf{Equivalencia en el r\'egimen impar con coprimalidad:}
+  Supongamos que $D = s^2$ con $s$ positivo e impar y $\gcd(s, F_2) = 1$. Si $s^2 \mid N_*$ y $s^2 \mid H$, entonces $s^2 \mid 8 K_A^2$; como $\gcd(s^2, 8) = 1$, se obtiene $s^2 \mid K_A^2$ y comparando valoraciones primas resulta $s \mid K_A$. Restando $K_A^2$ en $F_2 N_* = K_A^2 + \widetilde{L}_A^2$ se deduce $s^2 \mid \widetilde{L}_A^2$, luego $s \mid \widetilde{L}_A$. Combinado con el Motor~2, bajo $\gcd(s, F_2) = 1$ e imparidad de $s$ rige la equivalencia exacta
+  \[
+    (s^2 \mid N_* \;\land\; s^2 \mid H) \iff (s \mid K_A \;\land\; s \mid \widetilde{L}_A),
+  \]
+  y el Teorema~\#685 asegura que el cofactor reducido $k = N_*/s^2$ permanece estrictamente positivo ($k \ge 1$) y desciende por un factor $s^2 \ge 9$ (y en particular $\ge 25$ para todo primo $s \equiv 1 \pmod 4$).
+  \item \textbf{Tabla de descensos exactos verificados en SymPy:}
+  Fijando el bloque reducido $F_2 = 25 = 5^2$, $k = 17$, $(K_1, L_1) = (19, 8)$ (donde $25 \cdot 17 = 425 = 19^2 + 8^2$ y $H_{\mathrm{red}} = 25 \cdot 17 + 8 \cdot 19^2 = 3\,313$), la Tabla~1 recoge los cuatro primeros escalamientos por primos $s \equiv 1 \pmod 4$ coprimos con $5$, todos ellos verificados en aritm\'etica exacta.
+\end{enumerate}
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{r r r r r r r}
+\hline
+$s$ & $s^2$ & $N_* = 17 s^2$ & $K_A = 19 s$ & $\widetilde{L}_A = 8 s$ & $F_2 N_* = K_A^2 + \widetilde{L}_A^2$ & $H = 3\,313\,s^2$ \\
+\hline
+$13$ & $169$    & $2\,873$  & $247$ & $104$ & $71\,825$  & $559\,897$ \\
+$17$ & $289$    & $4\,913$  & $323$ & $136$ & $122\,825$ & $957\,457$ \\
+$29$ & $841$    & $14\,297$ & $551$ & $232$ & $357\,425$ & $2\,786\,233$ \\
+$37$ & $1\,369$ & $23\,273$ & $703$ & $296$ & $581\,825$ & $4\,535\,497$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Descensos exactos verificados en SymPy sobre $F_2 = 25$, $k = 17$, $(K_1, L_1) = (19, 8)$ y $s \in \{13, 17, 29, 37\}$.}
+\end{center}
+
+\section{Paso 5: Invarianza de signo, pisos no triviales y testigos exactos (Motores~3 y~4)}
+
+\noindent\textbf{Demostraci\'on del Motor~3 (\path{motor_3_invarianza_signo_y_no_trivialidad}).}
+Como $(-s)^2 = s^2$ en $\mathbb{Z}$, toda relaci\'on $s^2 \mid N_*$ y $N_* = k s^2$ equivale id\'enticamente a $(-s)^2 \mid N_*$ y $N_* = k (-s)^2$, y como ya probamos, $0 < N_*$ obliga a $s \neq 0$. Si adem\'as $2 \le k$ y $2 \le |s|$, entonces $4 \le s^2$ (por el Paso~2) y al multiplicar $2 \le k$ por $s^2 \ge 0$ se obtiene
+\[
+  2 s^2 \le k s^2 = N_*, \qquad \text{y en consecuencia} \qquad 8 = 2 \cdot 4 \le 2 s^2 \le N_*.
+\]
+
+\medskip
+\noindent\textbf{Demostraci\'on del Motor~4 (\path{motor_4_necesidad_hipotesis_y_testigos_exactos}).}
+Verificamos en aritm\'etica exacta cuatro testigos concretos:
+\begin{enumerate}
+  \item \textbf{Necesidad de $0 < N_*$ (caso negativo):} para $s = 3$ y $N_* = -9$, tenemos $-9 = (-1) \cdot 3^2$, luego $3^2 \mid (-9)$; sin embargo, si existiera $k \ge 1$ con $-9 = 9 k$, entonces $-9 \ge 9$, absurdo.
+  \item \textbf{Necesidad de $0 < N_*$ (caso nulo):} para $s = 3$ y $N_* = 0$, tenemos $0 = 0 \cdot 3^2$, luego $3^2 \mid 0$; pero si existiera $k \ge 1$ con $0 = 9 k$, entonces $0 \ge 9$, absurdo.
+  \item \textbf{Necesidad de $\mathrm{IsCoprime}(s^2, F_2)$ en el puente diof\'antico:} sean $F_2 = 25$, $s = 5$, $N_* = 17$, $K_A = 20$ y $\widetilde{L}_A = 5$. Se cumplen $25 \cdot 17 = 425 = 400 + 25 = 20^2 + 5^2$, $5 \mid 20$ ($20 = 5 \cdot 4$) y $5 \mid 5$ ($5 = 5 \cdot 1$). No obstante, $5^2 = 25$ no divide a $17$ (pues $0 < 17 < 25$), lo que muestra que la coprimalidad es indispensable.
+  \item \textbf{Testigo concreto de descenso completo:} sean $F_2 = 25 = 5^2$, $s = 13$, $N_* = 2\,873$, $K_A = 247$ y $\widetilde{L}_A = 104$. Comprobamos cada identidad exacta:
+  \begin{align*}
+    25 \cdot 2\,873 &= 71\,825 = 61\,009 + 10\,816 = 247^2 + 104^2, \\
+    247 &= 13 \cdot 19, \qquad 104 = 13 \cdot 8, \\
+    4 \cdot 13^2 + (-27) \cdot 25 &= 676 - 675 = 1 \implies \mathrm{IsCoprime}(13^2, 25), \\
+    2\,873 &= 17 \cdot 169 = 17 \cdot 13^2 \quad (k = 17 \ge 1), \\
+    25 \cdot 17 &= 425 = 361 + 64 = 19^2 + 8^2, \\
+    H &= 25 \cdot 2\,873 + 8 \cdot 247^2 = 71\,825 + 488\,072 = 559\,897, \\
+    13^2 \cdot (25 \cdot 17 + 8 \cdot 19^2) &= 169 \cdot (425 + 2\,888) = 169 \cdot 3\,313 = 559\,897.
+  \end{align*}
+\end{enumerate}
+
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+Los dos m\'odulos Lean~4.36.0 + Mathlib del paquete fueron compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+\begin{itemize}
+  \item \path{Teorema685DescomposicionKGeUno.lean} (\path{EXIT_CODE_1 = 0}): extracto autocontenido de \path{cota_inferior_N_star_de_s_cuadrado} y \path{descomposicion_k_ge_uno_de_s_cuadrado}.
+  \item \path{Teorema685DescomposicionKGeUnoVerificado.lean} (\path{EXIT_CODE_2 = 0}): los cuatro motores estructurales y el ensamblaje \path{teorema_maestro_685}.
+\end{itemize}
+
+Todas las declaraciones se verifican con $0$ \path{sorry}, $0$ \path{sorryAx} y sin \path{native_decide}. La Tabla~2 resume los axiomas exactos certificados en \path{verificacion_lean_registro.txt}.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{p{6.6cm} p{6.8cm}}
+\hline
+\textbf{Declaraci\'on certificada} & \textbf{Axiomas reportados por Lean 4.36.0} \\
+\hline
+\path{descomposicion_k_ge_uno_de_s_cuadrado} & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{motor_1_unicidad_y_cota_multiplicativa} & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{motor_2_descenso_norma_gaussiana_y_forma_H} & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{motor_3_invarianza_signo_y_no_trivialidad} & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{motor_4_necesidad_hipotesis_y_testigos_exactos} & \path{[propext, Quot.sound]} \\
+\path{teorema_maestro_685} & \path{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Resumen de axiomas certificados en \path{verificacion_lean_registro.txt} (\path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}, $0$ \path{sorry}, $0$ \path{sorryAx}).}
+\end{center}
+
+\noindent\textbf{Cierre expl\'icito de alcance.}
+El Teorema~\#685 y \path{teorema_maestro_685} establecen incondicionalmente la descomposici\'on multiplicativa positiva $N_* = k s^2$ ($k \ge 1$), su unicidad, el descenso simult\'aneo en $F_2 N_* = K_A^2 + \widetilde{L}_A^2$ y $H = F_2 N_* + 8 K_A^2$ bajo $\mathrm{IsCoprime}(s^2, F_2)$, y la necesidad exacta de cada hip\'otesis. Permanecen abiertos fuera de este teorema los reg\'imenes donde $D \mid H$ pero $D \nmid N_*$, el cierre global de $N_3$ y el problema general $9/9$ con $\omega(E) \ge 4$.
+
+\end{document}
